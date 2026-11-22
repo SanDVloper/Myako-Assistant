@@ -24,16 +24,31 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Text(
-              'Myako',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset(
+                'assets/icon/myako_icon.png',
+                width: 36,
+                height: 36,
+                cacheWidth: 108,
+                fit: BoxFit.cover,
+              ),
             ),
-            Text(
-              'Smart Lecture Notes',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+            const SizedBox(width: 10),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Myako',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+                Text(
+                  'Smart Lecture Notes',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+                ),
+              ],
             ),
           ],
         ),

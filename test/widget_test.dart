@@ -609,6 +609,7 @@ void main() {
       (tester) async {
     final testDb = AppDatabase.forTesting(databasePath: inMemoryDatabasePath);
     final fakeSecureStorage = _InMemorySecureKeyStorage();
+    await tester.runAsync(() => testDb.database);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -620,13 +621,15 @@ void main() {
       ),
     );
 
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-    });
-    await tester.pump();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-    });
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+      if (find.text('Tambah Mata Kuliah Pertama').evaluate().isNotEmpty) {
+        break;
+      }
+    }
     await tester.pumpAndSettle();
 
     expect(find.text('Myako'), findsOneWidget);
@@ -639,9 +642,15 @@ void main() {
 
     // Navigate to SettingsScreen and verify security overview appears.
     await tester.tap(find.byTooltip('Pengaturan & Keamanan'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-    });
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+      if (find.text('Perlindungan Data Lokal & API Key').evaluate().isNotEmpty) {
+        break;
+      }
+    }
     await tester.pumpAndSettle();
 
     expect(find.text('Perlindungan Data Lokal & API Key'), findsOneWidget);
