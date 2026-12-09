@@ -70,6 +70,11 @@ class CourseDetailScreen extends ConsumerWidget {
                       ref,
                       sessions[index],
                     ),
+                    onShareAudio: () => _shareSessionAudio(
+                      context,
+                      ref,
+                      sessions[index],
+                    ),
                     onRename: () => _renameSession(
                       context,
                       ref,
@@ -309,6 +314,22 @@ class CourseDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _shareSessionAudio(
+    BuildContext context,
+    WidgetRef ref,
+    LectureSession session,
+  ) async {
+    try {
+      await ref.read(sessionShareServiceProvider).shareAudio(session);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal membagikan audio: $e')),
+        );
+      }
+    }
+  }
+
   Future<void> _deleteSession(
     BuildContext context,
     WidgetRef ref,
@@ -347,12 +368,14 @@ class _SessionCard extends StatelessWidget {
   const _SessionCard({
     required this.session,
     required this.onTap,
+    required this.onShareAudio,
     required this.onRename,
     required this.onDelete,
   });
 
   final LectureSession session;
   final VoidCallback onTap;
+  final VoidCallback onShareAudio;
   final VoidCallback onRename;
   final VoidCallback onDelete;
 
@@ -448,10 +471,12 @@ class _SessionCard extends StatelessWidget {
               ),
               PopupMenuButton<String>(
                 onSelected: (value) {
+                  if (value == 'share') onShareAudio();
                   if (value == 'rename') onRename();
                   if (value == 'delete') onDelete();
                 },
                 itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'share', child: Text('Bagikan Audio')),
                   PopupMenuItem(value: 'rename', child: Text('Ubah Judul')),
                   PopupMenuItem(value: 'delete', child: Text('Hapus')),
                 ],

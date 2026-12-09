@@ -20,6 +20,7 @@ import 'package:myako/services/ai_response_parser.dart';
 import 'package:myako/services/lecture_recorder_service.dart';
 import 'package:myako/services/semantic_embedding_service.dart';
 import 'package:myako/services/semantic_search_service.dart';
+import 'package:myako/services/session_share_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class _InMemorySecureKeyStorage extends SecureKeyStorage {
@@ -90,6 +91,44 @@ void main() {
         SecureKeyStorage.maskApiKey('AIzaSyDummyKeyValue1234'),
         'AIza••••••1234',
       );
+    });
+
+    test('SessionShareService formats friendly filenames and shareable notes',
+        () {
+      expect(
+        SessionShareService.buildFriendlyFileName('Tenun • 20 Nov 11:38', '.m4a'),
+        'Tenun_20_Nov_1138.m4a',
+      );
+      expect(
+        SessionShareService.buildFriendlyFileName('   ', 'mp3'),
+        'Rekaman_Myako.mp3',
+      );
+
+      final text = SessionShareService.buildShareableNotesText(
+        session: LectureSession(
+          id: 1,
+          courseId: 1,
+          title: 'Tenun Tradisional',
+          recordedAt: DateTime(2026, 11, 20, 11, 38),
+          durationMs: 475000,
+          audioPath: 'recordings/tenun.m4a',
+          summaryTldr: 'Pengenalan teknik tenun ikat Nusantara.',
+        ),
+        segments: const [
+          TranscriptSegment(
+            sessionId: 1,
+            startMs: 15000,
+            endMs: 45000,
+            textContent: 'Motif tenun mencerminkan filosofi daerah.',
+          ),
+        ],
+        courseName: 'Kriya Tekstil',
+      );
+
+      expect(text, contains('=== Tenun Tradisional ==='));
+      expect(text, contains('Mata Kuliah: Kriya Tekstil'));
+      expect(text, contains('Pengenalan teknik tenun ikat Nusantara.'));
+      expect(text, contains('[00:15] Motif tenun mencerminkan filosofi daerah.'));
     });
 
     test('TranscriptSegment Float32 BLOB round-trip handles unaligned views', () {

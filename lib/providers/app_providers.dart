@@ -16,6 +16,7 @@ import '../services/ai_lecture_processor_service.dart';
 import '../services/audio_import_service.dart';
 import '../services/semantic_embedding_service.dart';
 import '../services/semantic_search_service.dart';
+import '../services/session_share_service.dart';
 import '../services/whiteboard_capture_service.dart';
 
 /// Singleton database provider.
@@ -325,4 +326,9 @@ final semanticSearchServiceProvider = Provider<SemanticSearchService>((ref) {
     ref.watch(sessionRepositoryProvider),
     ref.watch(semanticEmbeddingServiceProvider),
   );
+});
+
+/// Service sharing audio recordings and formatted notes via Android share sheet.
+final sessionShareServiceProvider = Provider<SessionShareService>((ref) {
+  return const SessionShareService();
 });

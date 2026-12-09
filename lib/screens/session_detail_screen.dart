@@ -239,6 +239,93 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen>
     }
   }
 
+  Future<void> _showShareOptions(
+    LectureSession session,
+    List<TranscriptSegment> segments,
+  ) async {
+    final hasNotes =
+        (session.summaryTldr != null && session.summaryTldr!.trim().isNotEmpty) ||
+            segments.isNotEmpty;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Bagikan Sesi Kuliah',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.audio_file_outlined),
+                title: const Text('Bagikan File Audio Rekaman'),
+                subtitle: const Text(
+                  'Kirim file .m4a/.mp3 ke WhatsApp, Telegram, Drive, dll.',
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  try {
+                    await ref
+                        .read(sessionShareServiceProvider)
+                        .shareAudio(session);
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Gagal membagikan audio: $e')),
+                      );
+                    }
+                  }
+                },
+              ),
+              ListTile(
+                enabled: hasNotes,
+                leading: const Icon(Icons.description_outlined),
+                title: const Text('Bagikan Rangkuman & Transkrip (Teks)'),
+                subtitle: Text(
+                  hasNotes
+                      ? 'Kirim ringkasan poin, glosarium, dan transkrip ber-timestamp.'
+                      : 'Proses sesi dengan AI dulu untuk membagikan rangkuman.',
+                ),
+                onTap: !hasNotes
+                    ? null
+                    : () async {
+                        Navigator.pop(sheetContext);
+                        try {
+                          await ref
+                              .read(sessionShareServiceProvider)
+                              .shareSummaryAndTranscript(
+                                session: session,
+                                segments: segments,
+                                courseName: widget.course?.name,
+                              );
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Gagal membagikan catatan: $e'),
+                              ),
+                            );
+                          }
+                        }
+                      },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sessionAsync = ref.watch(sessionByIdProvider(_sessionId));
@@ -265,6 +352,14 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen>
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Bagikan Audio / Catatan',
+            onPressed: () => _showShareOptions(
+              session,
+              transcriptAsync.value ?? const [],
+            ),
+            icon: const Icon(Icons.share_outlined),
+          ),
           IconButton(
             tooltip: session.statusEnum == AiProcessingStatus.completed
                 ? 'Proses Ulang AI'
