@@ -8,6 +8,17 @@ import '../models/course.dart';
 import '../models/semester.dart';
 import 'app_database.dart';
 
+/// A [Course] paired with its parent semester name (used for cross-semester folder move).
+class CourseWithSemester {
+  const CourseWithSemester({
+    required this.course,
+    required this.semesterName,
+  });
+
+  final Course course;
+  final String semesterName;
+}
+
 /// Repository managing [Semester] and [Course] records and local storage stats.
 class CourseRepository {
   CourseRepository(this._appDatabase);
@@ -132,6 +143,25 @@ class CourseRepository {
       ORDER BY c.id DESC
     ''', [semesterId]);
     return rows.map(Course.fromMap).toList(growable: false);
+  }
+
+  /// Returns all courses across all semesters with their parent semester name.
+  Future<List<CourseWithSemester>> getAllCoursesWithSemester() async {
+    final db = await _db;
+    final rows = await db.rawQuery('''
+      SELECT c.*, s.name AS semester_name
+      FROM courses c
+      INNER JOIN semesters s ON s.id = c.semester_id
+      ORDER BY s.is_active DESC, s.id DESC, c.name ASC
+    ''');
+    return rows
+        .map(
+          (row) => CourseWithSemester(
+            course: Course.fromMap(row),
+            semesterName: row['semester_name'] as String? ?? '',
+          ),
+        )
+        .toList(growable: false);
   }
 
   /// Inserts a new [Course] and returns it with its assigned database ID.

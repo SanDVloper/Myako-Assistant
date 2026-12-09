@@ -7,6 +7,7 @@ import '../models/course.dart';
 import '../models/lecture_session.dart';
 import '../providers/app_providers.dart';
 import '../services/lecture_recorder_service.dart';
+import '../widgets/move_session_sheet.dart';
 import 'class_recorder_screen.dart';
 import 'exam_prep_screen.dart';
 import 'session_detail_screen.dart';
@@ -74,6 +75,11 @@ class CourseDetailScreen extends ConsumerWidget {
                       context,
                       ref,
                       sessions[index],
+                    ),
+                    onMove: () => showMoveSessionSheet(
+                      context: context,
+                      ref: ref,
+                      session: sessions[index],
                     ),
                     onRename: () => _renameSession(
                       context,
@@ -369,6 +375,7 @@ class _SessionCard extends StatelessWidget {
     required this.session,
     required this.onTap,
     required this.onShareAudio,
+    required this.onMove,
     required this.onRename,
     required this.onDelete,
   });
@@ -376,6 +383,7 @@ class _SessionCard extends StatelessWidget {
   final LectureSession session;
   final VoidCallback onTap;
   final VoidCallback onShareAudio;
+  final VoidCallback onMove;
   final VoidCallback onRename;
   final VoidCallback onDelete;
 
@@ -472,11 +480,16 @@ class _SessionCard extends StatelessWidget {
               PopupMenuButton<String>(
                 onSelected: (value) {
                   if (value == 'share') onShareAudio();
+                  if (value == 'move') onMove();
                   if (value == 'rename') onRename();
                   if (value == 'delete') onDelete();
                 },
                 itemBuilder: (_) => const [
                   PopupMenuItem(value: 'share', child: Text('Bagikan Audio')),
+                  PopupMenuItem(
+                    value: 'move',
+                    child: Text('Pindahkan ke Folder Lain'),
+                  ),
                   PopupMenuItem(value: 'rename', child: Text('Ubah Judul')),
                   PopupMenuItem(value: 'delete', child: Text('Hapus')),
                 ],

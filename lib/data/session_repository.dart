@@ -107,6 +107,21 @@ class SessionRepository {
     );
   }
 
+  /// Moves a lecture session (along with its audio, transcript segments,
+  /// annotations, flashcards, and quiz questions) into [targetCourseId].
+  Future<void> moveSessionToCourse({
+    required int sessionId,
+    required int targetCourseId,
+  }) async {
+    final db = await _db;
+    await db.update(
+      'lecture_sessions',
+      {'course_id': targetCourseId},
+      where: 'id = ?',
+      whereArgs: [sessionId],
+    );
+  }
+
   /// Deletes a lecture session and cleans up its local audio & annotation photos.
   Future<void> deleteSession(int sessionId) async {
     final db = await _db;

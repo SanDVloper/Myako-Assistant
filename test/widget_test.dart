@@ -293,6 +293,71 @@ void main() {
       expect(sessionsAfterDelete, isEmpty);
     });
 
+    test('moveSessionToCourse moves recording, transcript, and metadata to target folder',
+        () async {
+      final sessionRepo = SessionRepository(testDb);
+      final active = await repo.getActiveSemester();
+      final sourceCourse = await repo.createCourse(
+        semesterId: active!.id!,
+        name: 'Algoritma',
+        colorHex: '#10B981',
+      );
+      final targetCourse = await repo.createCourse(
+        semesterId: active.id!,
+        name: 'Basis Data',
+        colorHex: '#38BDF8',
+      );
+
+      final session = await sessionRepo.createSession(
+        LectureSession(
+          courseId: sourceCourse.id!,
+          title: 'Salah Folder - Normalisasi',
+          recordedAt: DateTime(2026, 12, 9, 10, 0),
+          durationMs: 90000,
+          audioPath: 'recordings/norm.m4a',
+        ),
+      );
+      await sessionRepo.saveAiProcessingResult(
+        sessionId: session.id!,
+        result: ParsedLectureAiResult(
+          summaryTldr: 'Bentuk normal 1NF hingga 3NF.',
+          summaryPoints: const ['1NF atomik'],
+          whiteboardSynthesis: '',
+          glossary: const [],
+          actionItems: const [],
+          segments: [
+            TranscriptSegment(
+              sessionId: session.id!,
+              startMs: 0,
+              endMs: 30000,
+              textContent: 'Normalisasi menghindari anomali data.',
+            ),
+          ],
+          flashcards: const [],
+          quizzes: const [],
+        ),
+      );
+
+      await sessionRepo.moveSessionToCourse(
+        sessionId: session.id!,
+        targetCourseId: targetCourse.id!,
+      );
+
+      expect(await sessionRepo.getSessionsByCourse(sourceCourse.id!), isEmpty);
+      final movedList = await sessionRepo.getSessionsByCourse(targetCourse.id!);
+      expect(movedList.length, 1);
+      expect(movedList.single.id, session.id);
+
+      final searchable =
+          await sessionRepo.getSearchableSegments(courseId: targetCourse.id!);
+      expect(searchable.length, 1);
+      expect(searchable.single.courseName, 'Basis Data');
+      expect(
+        searchable.single.segment.textContent,
+        'Normalisasi menghindari anomali data.',
+      );
+    });
+
     test('LectureRecorderService.formatDurationMs formats MM:SS and HH:MM:SS',
         () {
       expect(LectureRecorderService.formatDurationMs(0), '00:00');

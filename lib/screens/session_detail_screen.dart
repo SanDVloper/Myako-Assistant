@@ -15,6 +15,7 @@ import '../models/transcript_segment.dart';
 import '../providers/app_providers.dart';
 import '../services/ai_response_parser.dart';
 import '../services/lecture_recorder_service.dart';
+import '../widgets/move_session_sheet.dart';
 import '../widgets/synced_audio_player_bar.dart';
 import 'flashcard_study_screen.dart';
 import 'quiz_runner_screen.dart';
@@ -352,6 +353,15 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen>
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Pindahkan ke Folder Lain',
+            onPressed: () => showMoveSessionSheet(
+              context: context,
+              ref: ref,
+              session: session,
+            ),
+            icon: const Icon(Icons.drive_file_move_outlined),
+          ),
           IconButton(
             tooltip: 'Bagikan Audio / Catatan',
             onPressed: () => _showShareOptions(

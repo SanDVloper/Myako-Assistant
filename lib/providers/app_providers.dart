@@ -332,3 +332,9 @@ final semanticSearchServiceProvider = Provider<SemanticSearchService>((ref) {
 final sessionShareServiceProvider = Provider<SessionShareService>((ref) {
   return const SessionShareService();
 });
+
+/// All courses across every semester (used when moving sessions to another folder).
+final allCoursesWithSemesterProvider =
+    FutureProvider<List<CourseWithSemester>>((ref) {
+  return ref.read(courseRepositoryProvider).getAllCoursesWithSemester();
+});
